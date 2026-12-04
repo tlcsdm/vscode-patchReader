@@ -11,9 +11,6 @@
 ### Fixed
 - Prevented the Visual view from showing a blank white screen when the diff2html bundle is still loading (common on slower / mechanical disks): the editor now paints its UI first, renders the diff asynchronously, and waits/retries for the bundle instead of failing immediately.
 
-### Notes
-- Dependency version bumps are, from this release onward, grouped in the changelog under a single **Dependency upgrades** heading. `diff2html` remains at its latest release (`3.5.0`), so there are no dependency upgrades in this version.
-
 ## [1.0.3] - 2026-08-09
 
 ### Changed
