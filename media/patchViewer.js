@@ -38,6 +38,22 @@
             return '';
         }
     }
+
+    // Read the initial configuration that the extension embedded in a
+    // non-executable JSON data block (#patch-config). Reading it synchronously
+    // at startup lets the first render already honor the user's settings.
+    function getInitialConfig() {
+        const dataEl = document.getElementById('patch-config');
+        if (!dataEl) {
+            return {};
+        }
+        try {
+            return JSON.parse(dataEl.textContent || '{}') || {};
+        } catch (error) {
+            logError('Failed to parse initial configuration', error);
+            return {};
+        }
+    }
     
     // DOM elements
     const diffOutput = document.getElementById('diff-output');
@@ -54,9 +70,16 @@
     }
     
     // State
+    const initialConfig = getInitialConfig();
     let currentContent = getInitialContent();
-    let currentViewMode = 'side-by-side';
+    let currentViewMode = initialConfig.viewMode === 'unified' ? 'unified' : 'side-by-side';
+    let showFileSummary = initialConfig.showFileSummary !== false;
+    let currentThemeKind = 2;
     let renderDebounceTimer = null;
+    // Number of remaining attempts to wait for the diff2html bundle to finish
+    // loading before giving up. On slow disks the bundle can still be loading
+    // when the first render runs, which previously left the Visual view blank.
+    let diff2htmlReadyRetries = 50;
     
     // Debounce helper
     function debounce(fn, delay) {
@@ -75,8 +98,24 @@
     function init() {
         logInfo('Initializing patch viewer');
         bindEvents();
-        renderDiff();
+        // Reflect the initial view mode on the toggle buttons before rendering.
+        setViewMode(currentViewMode, false, false);
+        // Apply the diff2html color scheme up front so the first render is themed.
+        applyDiff2HtmlColorScheme(currentThemeKind);
         updateContentTab();
+        // Paint the editor chrome (tabs/toolbar and raw content) first, then
+        // render the diff on the next frame. This avoids a blank white screen
+        // while a large diff is parsed/rendered, especially on slow disks.
+        scheduleRender(renderDiff);
+    }
+
+    // Schedule work after the browser has had a chance to paint.
+    function scheduleRender(fn) {
+        if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(() => setTimeout(fn, 0));
+        } else {
+            setTimeout(fn, 0);
+        }
     }
     
     // Bind events
@@ -137,20 +176,29 @@
                     logInfo('View mode set to: ' + message.viewMode);
                     setViewMode(message.viewMode, false);
                     break;
+                case 'updateConfig':
+                    logInfo('Configuration updated');
+                    if (message.config && typeof message.config.showFileSummary === 'boolean') {
+                        showFileSummary = message.config.showFileSummary;
+                        renderDiff();
+                    }
+                    break;
             }
         });
     }
     
     // Set view mode
-    function setViewMode(viewMode, notify = true) {
+    function setViewMode(viewMode, notify = true, render = true) {
         currentViewMode = viewMode;
         viewBtns.forEach(btn => {
             const isActive = btn.dataset.view === viewMode;
             btn.classList.toggle('active', isActive);
             btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         });
-        renderDiff();
-        
+        if (render) {
+            renderDiff();
+        }
+
         if (notify) {
             vscode.postMessage({
                 type: 'viewModeChanged',
@@ -184,9 +232,10 @@
     
     // Apply VS Code theme
     function applyTheme(themeKind) {
+        currentThemeKind = themeKind;
         // Remove existing theme classes
         document.body.classList.remove('vscode-light', 'vscode-dark', 'vscode-high-contrast');
-        
+
         // Add appropriate class based on theme kind
         // ThemeKind: 1 = Light, 2 = Dark, 3 = HighContrast (Dark), 4 = HighContrast (Light)
         switch (themeKind) {
@@ -203,6 +252,22 @@
                 document.body.classList.add('vscode-light');
                 break;
         }
+
+        applyDiff2HtmlColorScheme(themeKind);
+    }
+
+    // Apply diff2html's own GitHub-style color scheme so the rendered diff
+    // (including the file-status tags such as "CHANGED") stays readable. The
+    // default diff2html tag background is white, which is unreadable on dark
+    // VS Code themes; the dark color scheme fixes it to match diff2html's
+    // own examples.
+    function applyDiff2HtmlColorScheme(themeKind) {
+        if (!diffOutput) {
+            return;
+        }
+        const isDark = themeKind === 2 || themeKind === 3;
+        diffOutput.classList.toggle('d2h-dark-color-scheme', isDark);
+        diffOutput.classList.toggle('d2h-light-color-scheme', !isDark);
     }
     
     // Setup synchronized horizontal scrolling for side-by-side view
@@ -301,14 +366,24 @@
             return;
         }
         
-        // Check if Diff2Html is available
+        // Check if Diff2Html is available. On slow disks the bundle may still be
+        // loading when the first render runs; wait and retry briefly instead of
+        // permanently showing a blank/error Visual view.
         const Diff2HtmlLib = typeof Diff2Html !== 'undefined' ? Diff2Html : window.Diff2Html;
         if (!Diff2HtmlLib) {
+            if (diff2htmlReadyRetries > 0) {
+                diff2htmlReadyRetries--;
+                diffOutput.innerHTML = '<div class="placeholder">Loading diff viewer…</div>';
+                setTimeout(renderDiff, 100);
+                return;
+            }
             const errorMsg = 'Diff2Html library is not loaded. Please reload the editor.';
             logError('Failed to render diff', 'Diff2Html is not defined — check that the extension assets are correctly installed');
             diffOutput.innerHTML = '<div class="placeholder">' + errorMsg + '</div>';
             return;
         }
+        // The bundle is ready; reset the retry budget for subsequent renders.
+        diff2htmlReadyRetries = 50;
         
         try {
             const outputFormat = currentViewMode === 'side-by-side' ? 'side-by-side' : 'line-by-line';
@@ -335,6 +410,7 @@
             const html = Diff2HtmlLib.html(diffJson, {
                 inputFormat: 'json',
                 outputFormat: outputFormat,
+                drawFileList: showFileSummary,
                 showFiles: true,
                 matching: 'lines',
                 matchWordsThreshold: 0.25,

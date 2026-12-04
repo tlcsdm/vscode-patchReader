@@ -2,7 +2,7 @@
   "name": "tlcsdm-patch-reader",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "publisher": "unknowIfGuestInDream",
   "icon": "images/icon.png",
   "repository": {
@@ -68,6 +68,11 @@
             "%config.defaultViewMode.unified%"
           ],
           "description": "%config.defaultViewMode.description%"
+        },
+        "tlcsdm.patchReader.showFileSummary": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showFileSummary.description%"
         }
       }
     }

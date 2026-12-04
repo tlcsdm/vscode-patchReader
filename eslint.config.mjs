@@ -7,7 +7,9 @@ const mochaGlobals = {
     setup: 'readonly',
     teardown: 'readonly',
     suiteSetup: 'readonly',
-    suiteTeardown: 'readonly'
+    suiteTeardown: 'readonly',
+    setTimeout: 'readonly',
+    clearTimeout: 'readonly'
 };
 
 export default [

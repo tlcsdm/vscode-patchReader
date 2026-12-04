@@ -49,6 +49,7 @@ Download from [Jenkins](https://jenkins.tlcsdm.com/job/vscode-plugin/job/vscode-
 | Setting | Description | Default |
 |---------|-------------|---------|
 | `tlcsdm.patchReader.defaultViewMode` | Default view mode for diff visualization | `side-by-side` |
+| `tlcsdm.patchReader.showFileSummary` | Show the file summary list (diff2html file list) above the diff | `true` |
 
 ## Development
 

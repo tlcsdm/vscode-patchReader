@@ -10,6 +10,7 @@
     "config.defaultViewMode.description": "diff 可视化的默认视图模式",
     "config.defaultViewMode.sideBySide": "并排对比视图",
     "config.defaultViewMode.unified": "统一视图",
+    "config.showFileSummary.description": "在差异上方显示文件摘要列表（diff2html 文件列表）",
     "webview.visual": "可视化",
     "webview.content": "内容",
     "webview.sideBySide": "并排对比",

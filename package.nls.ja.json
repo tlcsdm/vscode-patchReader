@@ -10,6 +10,7 @@
     "config.defaultViewMode.description": "diff 視覚化のデフォルト表示モード",
     "config.defaultViewMode.sideBySide": "サイドバイサイド diff ビュー",
     "config.defaultViewMode.unified": "統合 diff ビュー",
+    "config.showFileSummary.description": "差分の上にファイルサマリーリスト（diff2html ファイルリスト）を表示する",
     "webview.visual": "ビジュアル",
     "webview.content": "コンテンツ",
     "webview.sideBySide": "サイドバイサイド",

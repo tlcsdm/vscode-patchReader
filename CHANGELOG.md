@@ -1,5 +1,16 @@
 # Change Log
 
+## [1.0.4] - 2026-12-04
+
+### Added
+- New `tlcsdm.patchReader.showFileSummary` setting to toggle the diff2html file summary list (the file list shown above the diff). Changing it updates any open patch editors immediately.
+
+### Changed
+- Dark mode now uses diff2html's own GitHub-style color scheme (`.d2h-dark-color-scheme`) instead of ad-hoc overrides, so the file-status tags (`ADDED` / `CHANGED` / `DELETED`) are readable again. Previously the `CHANGED` tag kept a near-white background in dark themes, making its text hard to read.
+
+### Fixed
+- Prevented the Visual view from showing a blank white screen when the diff2html bundle is still loading (common on slower / mechanical disks): the editor now paints its UI first, renders the diff asynchronously, and waits/retries for the bundle instead of failing immediately.
+
 ## [1.0.3] - 2026-08-09
 
 ### Changed
