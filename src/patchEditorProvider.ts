@@ -41,6 +41,7 @@ export class PatchEditorProvider implements vscode.CustomTextEditorProvider {
     
     private activeWebviewPanel: vscode.WebviewPanel | undefined;
     private currentViewMode: 'side-by-side' | 'unified' = 'side-by-side';
+    private currentShowFileSummary = true;
     private static outputChannel: vscode.OutputChannel | undefined;
 
     // eslint-disable-next-line no-unused-vars
@@ -48,6 +49,7 @@ export class PatchEditorProvider implements vscode.CustomTextEditorProvider {
         // Get default view mode from configuration
         const config = vscode.workspace.getConfiguration('tlcsdm.patchReader');
         this.currentViewMode = config.get<'side-by-side' | 'unified'>('defaultViewMode', 'side-by-side');
+        this.currentShowFileSummary = config.get<boolean>('showFileSummary', true);
         
         // Create output channel for logging
         if (!PatchEditorProvider.outputChannel) {
@@ -155,7 +157,6 @@ export class PatchEditorProvider implements vscode.CustomTextEditorProvider {
             patchViewerCssUri,
             patchViewerJsUri
         );
-
         // Handle messages from the webview
         webviewPanel.webview.onDidReceiveMessage(async message => {
             switch (message.type) {
@@ -208,10 +209,23 @@ export class PatchEditorProvider implements vscode.CustomTextEditorProvider {
             });
         });
 
+        // Handle configuration changes (e.g. the File Summary setting)
+        const configChangeSubscription = vscode.workspace.onDidChangeConfiguration(e => {
+            if (e.affectsConfiguration('tlcsdm.patchReader.showFileSummary')) {
+                const config = vscode.workspace.getConfiguration('tlcsdm.patchReader');
+                this.currentShowFileSummary = config.get<boolean>('showFileSummary', true);
+                webviewPanel.webview.postMessage({
+                    type: 'updateConfig',
+                    config: { showFileSummary: this.currentShowFileSummary }
+                });
+            }
+        });
+
         // Clean up when the webview is disposed
         webviewPanel.onDidDispose(() => {
             changeDocumentSubscription.dispose();
             themeChangeSubscription.dispose();
+            configChangeSubscription.dispose();
             if (this.activeWebviewPanel === webviewPanel) {
                 this.activeWebviewPanel = undefined;
             }
@@ -251,6 +265,15 @@ export class PatchEditorProvider implements vscode.CustomTextEditorProvider {
         // close the data block early — regardless of what the patch contains.
         const initialContentJson = JSON.stringify(content).replace(/</g, '\\u003c');
 
+        // Embed the initial configuration in a non-executable JSON data block so
+        // the webview can read it synchronously at startup (before any message
+        // arrives), avoiding an extra render pass. Escaping "<" keeps it safe.
+        const initialConfig = {
+            viewMode: this.currentViewMode,
+            showFileSummary: this.currentShowFileSummary
+        };
+        const initialConfigJson = JSON.stringify(initialConfig).replace(/</g, '\\u003c');
+
         return /* html */`
 <!DOCTYPE html>
 <html lang="en">
@@ -285,6 +308,7 @@ export class PatchEditorProvider implements vscode.CustomTextEditorProvider {
     </div>
 
     <script id="patch-initial-content" type="application/json">${initialContentJson}</script>
+    <script id="patch-config" type="application/json">${initialConfigJson}</script>
     <script nonce="${nonce}" src="${diff2htmlJsUri}"></script>
     <script nonce="${nonce}" src="${patchViewerJsUri}"></script>
 </body>

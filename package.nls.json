@@ -10,6 +10,7 @@
     "config.defaultViewMode.description": "Default view mode for diff visualization",
     "config.defaultViewMode.sideBySide": "Side-by-side diff view",
     "config.defaultViewMode.unified": "Unified diff view",
+    "config.showFileSummary.description": "Show the file summary list (diff2html file list) above the diff",
     "webview.visual": "Visual",
     "webview.content": "Content",
     "webview.sideBySide": "Side-by-Side",
