@@ -98,7 +98,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "diff2html": "^3.4.66"
+    "diff2html": "^3.5.0"
   },
   "license": "MIT"
 }
