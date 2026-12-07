@@ -270,9 +270,15 @@ export class PatchEditorProvider implements vscode.CustomTextEditorProvider {
         // arrives), avoiding an extra render pass. Escaping "<" keeps it safe.
         const initialConfig = {
             viewMode: this.currentViewMode,
-            showFileSummary: this.currentShowFileSummary
+            showFileSummary: this.currentShowFileSummary,
+            themeKind: vscode.window.activeColorTheme.kind
         };
         const initialConfigJson = JSON.stringify(initialConfig).replace(/</g, '\\u003c');
+        const initialThemeClass =
+            initialConfig.themeKind === 1 ? 'vscode-light'
+                : initialConfig.themeKind === 2 ? 'vscode-dark'
+                    : initialConfig.themeKind === 3 ? 'vscode-high-contrast'
+                        : 'vscode-light';
 
         return /* html */`
 <!DOCTYPE html>
@@ -285,7 +291,7 @@ export class PatchEditorProvider implements vscode.CustomTextEditorProvider {
     <link href="${patchViewerCssUri}" rel="stylesheet">
     <title>Patch Reader</title>
 </head>
-<body>
+<body class="${initialThemeClass}">
     <div class="container">
         <div class="content">
             <div id="visual-tab" class="tab-content active" role="tabpanel" aria-labelledby="visual-tab-btn">

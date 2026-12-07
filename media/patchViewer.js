@@ -74,7 +74,13 @@
     let currentContent = getInitialContent();
     let currentViewMode = initialConfig.viewMode === 'unified' ? 'unified' : 'side-by-side';
     let showFileSummary = initialConfig.showFileSummary !== false;
-    let currentThemeKind = 2;
+    let currentThemeKind =
+        initialConfig.themeKind === 1 ||
+        initialConfig.themeKind === 2 ||
+        initialConfig.themeKind === 3 ||
+        initialConfig.themeKind === 4
+            ? initialConfig.themeKind
+            : 2;
     let renderDebounceTimer = null;
     // Number of remaining attempts to wait for the diff2html bundle to finish
     // loading before giving up. On slow disks the bundle can still be loading
@@ -100,8 +106,9 @@
         bindEvents();
         // Reflect the initial view mode on the toggle buttons before rendering.
         setViewMode(currentViewMode, false, false);
-        // Apply the diff2html color scheme up front so the first render is themed.
-        applyDiff2HtmlColorScheme(currentThemeKind);
+        // Apply both the VS Code body theme class and diff2html color scheme up
+        // front so the first render cannot start in the dark-theme default.
+        applyTheme(currentThemeKind);
         updateContentTab();
         // Paint the editor chrome (tabs/toolbar and raw content) first, then
         // render the diff on the next frame. This avoids a blank white screen
