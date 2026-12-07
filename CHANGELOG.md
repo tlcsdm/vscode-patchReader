@@ -1,5 +1,10 @@
 # Change Log
 
+## [1.0.5] - 2026-12-07
+
+### Fixed
+- Fixed an occasional first-open flash of dark theme in the Patch view for light VS Code themes. The active theme kind is now embedded in the initial webview configuration and applied to the body and diff2html renderer before the first diff paint.
+
 ## [1.0.4] - 2026-12-04
 
 ### Added
