@@ -357,6 +357,22 @@ suite('Extension Test Suite', () => {
                 'Embedded config should expose a boolean showFileSummary flag'
             );
             assert.ok(
+                config.themeKind === 1 ||
+                config.themeKind === 2 ||
+                config.themeKind === 3 ||
+                config.themeKind === 4,
+                'Embedded config should expose the initial VS Code theme kind'
+            );
+            const expectedThemeClass =
+                config.themeKind === 1 ? 'vscode-light'
+                    : config.themeKind === 2 ? 'vscode-dark'
+                        : config.themeKind === 3 ? 'vscode-high-contrast'
+                            : 'vscode-light';
+            assert.ok(
+                html.includes(`class="${expectedThemeClass}"`),
+                'Webview body should use the embedded initial theme before scripts execute'
+            );
+            assert.ok(
                 config.viewMode === 'side-by-side' || config.viewMode === 'unified',
                 'Embedded config should expose the initial view mode'
             );
