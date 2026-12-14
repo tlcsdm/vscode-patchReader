@@ -1,5 +1,10 @@
 # Change Log
 
+## [1.0.8] - 2026-12-14
+
+### Changed
+- Upgrade diff2html to 3.8.14
+
 ## [1.0.7] - 2026-12-11
 
 ### Changed
