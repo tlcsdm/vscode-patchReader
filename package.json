@@ -2,7 +2,7 @@
   "name": "tlcsdm-patch-reader",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "publisher": "unknowIfGuestInDream",
   "icon": "images/icon.png",
   "repository": {
