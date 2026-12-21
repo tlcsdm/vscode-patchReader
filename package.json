@@ -100,7 +100,7 @@
     "@vscode/vsce": "^4.1.1",
     "eslint": "^10.17.0",
     "jsdom": "^31.3.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "diff2html": "^3.8.16"
